@@ -88,8 +88,8 @@ class PhotoController extends AbstractController
         $this->photoConversionService->convertToWebp(
             inputPath: $tempPath,
             outputPath: $webpPath,
-            maxWidth: 250,
-            maxHeight: 250,
+            maxWidth: 600,
+            maxHeight: 600,
             quality: 82
         );
 
