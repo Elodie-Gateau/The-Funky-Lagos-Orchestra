@@ -15,6 +15,11 @@ const trackTitle = computed(() => {
     if (!name) return ''
     return name.charAt(0).toUpperCase() + name.slice(1).toLowerCase()
 })
+const albumTitle = computed(() => {
+    const name = props.track.album.name
+    if (!name) return ''
+    return name.charAt(0).toUpperCase() + name.slice(1).toLowerCase()
+})
 </script>
 
 <template>
@@ -29,7 +34,7 @@ const trackTitle = computed(() => {
         </button>
         <div class="track-info">
             <span>{{ trackTitle }}</span>
-            <span>{{ track.album.name }}</span>
+            <span>{{ albumTitle }}</span>
             <span>{{ t('main.title') }}</span>
         </div>
         <span class="track-duration">
