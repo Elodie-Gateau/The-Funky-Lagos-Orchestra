@@ -25,7 +25,7 @@ const props = defineProps({
 
     <div class="desktop-nav">
         <div class="wrapper">
-            <NavMenu />
+            <NavMenu  :tracks="tracks" :events="events" :photos="photos"/>
             <LangSwitcher />
         </div>
     </div>
