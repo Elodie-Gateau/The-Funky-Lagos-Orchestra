@@ -50,6 +50,7 @@ class TrackController extends AbstractController
                     'year'  => $track->getAlbum()?->getYear(),
                     'cover' => $track->getAlbum()?->getCover(),
                 ],
+                'likes' => $track->getLikes(),
             ], $tracks),
         ]);
     }

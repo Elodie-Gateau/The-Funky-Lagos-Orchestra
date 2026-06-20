@@ -3,6 +3,8 @@
 namespace App\Entity;
 
 use App\Repository\TrackRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -54,9 +56,13 @@ class Track
     #[ORM\Column(nullable: true)]
     private ?int $albumPosition = null;
 
+    #[ORM\OneToMany(targetEntity: Like::class, mappedBy: 'track', cascade: ['remove'])]
+    private Collection $likes;
+
     public function __construct()
     {
         $this->Added_at = new \DateTimeImmutable();
+        $this->likes = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -183,4 +189,11 @@ class Track
 
         return $this;
     }
+
+    public function getLikes(): Collection
+    {
+        return $this->likes;
+    }
+
+
 }
