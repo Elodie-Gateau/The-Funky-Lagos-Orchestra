@@ -13,6 +13,7 @@ const props = defineProps({
     events: { type: Array, default: () => [] },
     photos: { type: Array, default: () => [] },
 })
+console.log(props.photos)
 
 </script>
 

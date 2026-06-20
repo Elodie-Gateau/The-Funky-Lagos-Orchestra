@@ -97,6 +97,17 @@ onUnmounted(() => {
 @use '/assets/styles/utils/breakpoints' as *;
 @use '/assets/styles/utils/variables' as *;
 
+@keyframes logoReveal {
+    from {
+        opacity: 0;
+        transform: scale(0.85);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
 
 .hero {
     position: relative;
@@ -133,6 +144,7 @@ onUnmounted(() => {
             position: relative;
             z-index: 2;
             filter: drop-shadow(0 0 48px rgba(200, 148, 58, 0.35));
+            animation: logoReveal 1.2s ease-out both;
         }
     }
 
