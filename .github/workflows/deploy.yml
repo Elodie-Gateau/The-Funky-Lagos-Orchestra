@@ -6,7 +6,50 @@ on:
       - main
 
 jobs:
+  # 1. Les tests PHPUnit tournent sur une base MySQL jetable.
+  tests:
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -proot"
+          --health-interval=2s
+          --health-timeout=5s
+          --health-retries=30
+
+    env:
+      # Doctrine ajoute « _test » : la base utilisée est funky_lagos_orchestra_test.
+      DATABASE_URL: "mysql://root:root@127.0.0.1:3306/funky_lagos_orchestra?serverVersion=8.0&charset=utf8mb4"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_mysql
+          coverage: none
+
+      - name: Install PHP dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Create test database
+        run: |
+          php bin/console doctrine:database:create --env=test --if-not-exists
+          php bin/console doctrine:migrations:migrate --env=test --no-interaction
+
+      - name: Run PHPUnit
+        run: php bin/phpunit
+
+  # 2. Le déploiement ne démarre que si les tests sont passés.
   deploy:
+    needs: tests
     runs-on: ubuntu-latest
 
     steps:
@@ -16,12 +59,17 @@ jobs:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
+          # S'arrête à la première commande en erreur, au lieu de continuer.
+          script_stop: true
           script: |
               cd /home/ubuntu/The-Funky-Lagos-Orchestra
               git fetch origin main
               git checkout -- .
               git clean -fd
               git pull origin main
+              # Construit la nouvelle image pendant que l'ancien conteneur sert encore le site.
               docker compose --env-file .env.local -f compose.prod.yaml build
+              # Remplace le conteneur (migrations et cache sont faits au démarrage par start.sh).
               docker compose --env-file .env.local -f compose.prod.yaml up -d
-              docker compose --env-file .env.local -f compose.prod.yaml exec -T app php bin/console cache:clear --env=prod
+              # Supprime les anciennes images inutilisées pour ne pas remplir le disque.
+              docker image prune -f

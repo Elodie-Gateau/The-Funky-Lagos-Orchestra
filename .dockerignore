@@ -1,0 +1,24 @@
+# Fichiers exclus de l'image Docker (COPY . .) : plus légère, plus rapide à construire et à écrire.
+# Attention : .env.local ne doit PAS être exclu, la production en a besoin.
+
+# Dépôt git et outils
+.git
+.github
+.idea
+.vscode
+.claude
+
+# Dépendances : réinstallées dans l'image à partir des fichiers .lock
+node_modules
+vendor
+
+# Générés : cache, logs, sessions locales, build du front (refait dans l'image)
+var
+public/build
+
+# Tests : inutiles en production
+tests
+.phpunit.cache
+.env.test
+.env.test.local
+phpunit.dist.xml
