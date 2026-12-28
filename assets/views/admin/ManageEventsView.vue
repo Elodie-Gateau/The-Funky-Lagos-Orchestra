@@ -1,4 +1,5 @@
 <script setup>
+import { adminFetch } from '../../composables/adminFetch.js'
 import { ref, onMounted } from 'vue'
 import { X, Pencil, Trash2, Plus, MapPin } from '@lucide/vue'
 import AdminLayout from '../../components/admin/layout/AdminLayout.vue'
@@ -27,7 +28,7 @@ const refreshEvents = async () => {
 const deleteEvent = async (event) => {
   const ok = await confirm(`Supprimer l'événement "${event.name}" ?`)
   if (!ok) return
-  await fetch(`/api/admin/event/${event.id}/delete`, { method: 'DELETE', credentials: 'include' })
+  await adminFetch(`/api/admin/event/${event.id}/delete`, { method: 'DELETE', credentials: 'include' })
   events.value = events.value.filter(e => e.id !== event.id)
 }
 

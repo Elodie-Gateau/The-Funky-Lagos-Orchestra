@@ -1,4 +1,5 @@
 <script setup>
+import { adminFetch } from '../../../composables/adminFetch.js'
 import { ref, onUnmounted } from 'vue'
 
 const props = defineProps({
@@ -28,7 +29,8 @@ async function handleSubmit() {
   const formData = new FormData()
   if (photoFile.value) formData.append('image', photoFile.value)
   try {
-    await fetch('/api/admin/photo/add', { method: 'POST', credentials: 'include', body: formData })
+    const res = await adminFetch('/api/admin/photo/add', { method: 'POST', credentials: 'include', body: formData })
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
     successMessage.value = 'Photo ajoutée.'
     emit('close')
   } catch {

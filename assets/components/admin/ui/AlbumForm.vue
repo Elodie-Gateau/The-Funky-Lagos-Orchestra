@@ -1,6 +1,7 @@
 <script setup>
 import { ref, watch, computed } from 'vue'
 import UploadProgress from './UploadProgress.vue'
+import { useAuthStore } from '../../../stores/auth.js'
 
 const props = defineProps({
   album: { type: Object, default: null }
@@ -101,6 +102,8 @@ async function handleSubmit() {
 
     xhr.open('POST', url)
     xhr.withCredentials = true
+    // L'en-tête doit être ajouté entre open() et send()
+    xhr.setRequestHeader('X-CSRF-Token', useAuthStore().user?.csrfToken ?? '')
     xhr.send(formData)
   })
 }
@@ -119,21 +122,10 @@ async function handleSubmit() {
 
     <div class="admin-form-group">
       <label>Couverture{{ isEditMode ? ' (laisser vide pour conserver)' : '' }}</label>
-      <input
-        ref="fileInput"
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        style="display:none"
-        @change="handleImageUpload"
-      />
-      <UploadProgress
-        v-if="coverFile"
-        :file="coverFile"
-        :progress="uploadProgress"
-        :state="uploadState"
-        @remove="removeCover"
-        @retry="handleSubmit"
-      />
+      <input ref="fileInput" type="file" accept="image/jpeg,image/png,image/webp" style="display:none"
+        @change="handleImageUpload" />
+      <UploadProgress v-if="coverFile" :file="coverFile" :progress="uploadProgress" :state="uploadState"
+        @remove="removeCover" @retry="handleSubmit" />
       <template v-else>
         <div v-if="coverPreview" class="admin-img-preview" style="margin-bottom: 0.5rem;">
           <img :src="coverPreview" alt="Aperçu couverture" />

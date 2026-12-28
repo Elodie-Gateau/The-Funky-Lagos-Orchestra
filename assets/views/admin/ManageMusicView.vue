@@ -1,4 +1,5 @@
 <script setup>
+import { adminFetch } from '../../composables/adminFetch.js'
 import { ref, computed, onMounted } from 'vue'
 import { Pause, Play, X, Plus, Disc3, GripVertical } from '@lucide/vue'
 import AdminLayout from '../../components/admin/layout/AdminLayout.vue'
@@ -73,7 +74,7 @@ async function onSaved() {
 async function deleteAlbum(album) {
   const ok = await confirm(`Supprimer l'album "${album.name}" et tous ses morceaux ?`)
   if (!ok) return
-  const res = await fetch(`/api/admin/album/${album.id}/delete`, { method: 'DELETE', credentials: 'include' })
+  const res = await adminFetch(`/api/admin/album/${album.id}/delete`, { method: 'DELETE', credentials: 'include' })
   if (!res.ok) {
     const data = await res.json()
     alert(data.error || 'Erreur')
@@ -85,7 +86,7 @@ async function deleteAlbum(album) {
 async function deleteTrack(track) {
   const ok = await confirm(`Supprimer le morceau "${track.title}" ?`)
   if (!ok) return
-  const res = await fetch(`/api/admin/track/${track.id}/delete`, { method: 'DELETE', credentials: 'include' })
+  const res = await adminFetch(`/api/admin/track/${track.id}/delete`, { method: 'DELETE', credentials: 'include' })
   if (!res.ok) {
     const data = await res.json()
     alert(data.error || 'Erreur')
@@ -98,7 +99,7 @@ async function toggleVisibility(track) {
   if (togglingTrackId.value) return
   togglingTrackId.value = track.id
   try {
-    const res = await fetch(`/api/admin/track/${track.id}/visibility`, {
+    const res = await adminFetch(`/api/admin/track/${track.id}/visibility`, {
       method: 'PATCH',
       credentials: 'include',
     })
@@ -139,7 +140,7 @@ async function onHomeDrop(e, dropIndex) {
   const [moved] = newOrder.splice(fromIndex, 1)
   newOrder.splice(dropIndex, 0, moved)
 
-  await fetch('/api/admin/tracks/reorder', {
+  await adminFetch('/api/admin/tracks/reorder', {
     method: 'POST',
     credentials: 'include',
     headers: { 'Content-Type': 'application/json' },
@@ -183,7 +184,7 @@ async function onAlbumDrop(e, albumId, dropIndex) {
   const [moved] = newOrder.splice(fromIndex, 1)
   newOrder.splice(dropIndex, 0, moved)
 
-  await fetch(`/api/admin/album/${albumId}/tracks/reorder`, {
+  await adminFetch(`/api/admin/album/${albumId}/tracks/reorder`, {
     method: 'POST',
     credentials: 'include',
     headers: { 'Content-Type': 'application/json' },

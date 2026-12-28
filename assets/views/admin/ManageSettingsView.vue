@@ -1,4 +1,5 @@
 <script setup>
+import { adminFetch } from '../../composables/adminFetch.js'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '../../stores/auth.js'
 import { useI18n } from 'vue-i18n'
@@ -66,12 +67,13 @@ async function handleTranslate() {
   isTranslating.value = true
   errorMessage.value = ''
   try {
-    const res = await fetch('/api/admin/translate', {
+    const res = await adminFetch('/api/admin/translate', {
       method: 'POST',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ text: descriptionFr.value })
     })
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
     const data = await res.json()
     descriptionEn.value = data.translation
   } catch {
@@ -91,19 +93,21 @@ async function handleSave() {
       descriptionEn.value !== initialDescriptions.value.description_en
 
     if (descriptionsChanged) {
-      await fetch('/api/admin/settings/descriptions', {
+      const resDescriptions = await adminFetch('/api/admin/settings/descriptions', {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ description_fr: descriptionFr.value, description_en: descriptionEn.value })
       })
+      if (!resDescriptions.ok) throw new Error(`HTTP ${resDescriptions.status}`)
       initialDescriptions.value = { description_fr: descriptionFr.value, description_en: descriptionEn.value }
     }
 
     if (imageFile.value) {
       const formData = new FormData()
       formData.append('imageFile', imageFile.value)
-      await fetch('/api/admin/settings/image', { method: 'POST', credentials: 'include', body: formData })
+      const resImage = await adminFetch('/api/admin/settings/image', { method: 'POST', credentials: 'include', body: formData })
+      if (!resImage.ok) throw new Error(`HTTP ${resImage.status}`)
     }
 
     const contactChanged =
@@ -115,12 +119,13 @@ async function handleSave() {
       soundcloud.value !== initialContact.value.soundcloud
 
     if (contactChanged) {
-      await fetch('/api/admin/settings/contacts', {
+      const resContacts = await adminFetch('/api/admin/settings/contacts', {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: email.value, phone: phone.value, facebook: facebook.value, instagram: instagram.value, youtube: youtube.value, soundcloud: soundcloud.value })
       })
+      if (!resContacts.ok) throw new Error(`HTTP ${resContacts.status}`)
       initialContact.value = { email: email.value, phone: phone.value, facebook: facebook.value, instagram: instagram.value, youtube: youtube.value, soundcloud: soundcloud.value }
     }
 

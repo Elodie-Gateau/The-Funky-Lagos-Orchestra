@@ -1,4 +1,5 @@
 <script setup>
+import { adminFetch } from '../../composables/adminFetch.js'
 import { ref, onMounted } from 'vue'
 import { X, Trash2, Plus } from '@lucide/vue'
 import AdminLayout from '../../components/admin/layout/AdminLayout.vue'
@@ -26,7 +27,7 @@ const onPhotoAdded = async () => {
 const deletePhoto = async (id) => {
   const ok = await confirm('Supprimer cette photo de la galerie ?')
   if (!ok) return
-  await fetch(`/api/admin/photo/${id}/delete`, { method: 'DELETE', credentials: 'include' })
+  await adminFetch(`/api/admin/photo/${id}/delete`, { method: 'DELETE', credentials: 'include' })
   photos.value = photos.value.filter(p => p.id !== id)
 }
 </script>

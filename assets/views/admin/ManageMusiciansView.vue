@@ -1,4 +1,5 @@
 <script setup>
+import { adminFetch } from '../../composables/adminFetch.js'
 
 import AdminLayout from "../../components/admin/layout/AdminLayout.vue";
 import ConfirmModal from "../../components/admin/ui/ConfirmModal.vue";
@@ -28,7 +29,7 @@ const refreshMusicians = async () => {
 const deleteMusician = async (musician) => {
     const ok = await confirm(`Retirer ${musician.fullName} du groupe ?`)
     if (!ok) return
-    await fetch(`/api/admin/musician/delete/${musician.id}`, { method: 'DELETE', credentials: 'include' })
+    await adminFetch(`/api/admin/musician/delete/${musician.id}`, { method: 'DELETE', credentials: 'include' })
     musicians.value = musicians.value.filter(m => m.id !== musician.id)
 }
 

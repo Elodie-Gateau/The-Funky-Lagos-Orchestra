@@ -1,6 +1,7 @@
 <script setup>
 import { ref, watch, computed } from 'vue'
 import UploadProgress from './UploadProgress.vue'
+import { useAuthStore } from '../../../stores/auth.js'
 
 const props = defineProps({
   track: { type: Object, default: null },
@@ -115,6 +116,8 @@ async function handleSubmit() {
 
     xhr.open('POST', url)
     xhr.withCredentials = true
+    // L'en-tête doit être ajouté entre open() et send()
+    xhr.setRequestHeader('X-CSRF-Token', useAuthStore().user?.csrfToken ?? '')
     xhr.send(formData)
   })
 }
@@ -138,22 +141,10 @@ async function handleSubmit() {
 
     <div class="admin-form-group">
       <label>Fichier audio{{ isEditMode ? ' (laisser vide pour conserver)' : '' }}</label>
-      <input
-        ref="fileInput"
-        type="file"
-        accept="audio/mpeg,audio/ogg,video/mp4,audio/mp4,audio/x-m4a"
-        style="display:none"
-        @change="handleAudioUpload"
-      />
-      <UploadProgress
-        v-if="audioFile"
-        :file="audioFile"
-        :progress="uploadProgress"
-        :state="uploadState"
-        icon="ti-music"
-        @remove="removeAudio"
-        @retry="handleSubmit"
-      />
+      <input ref="fileInput" type="file" accept="audio/mpeg,audio/ogg,video/mp4,audio/mp4,audio/x-m4a"
+        style="display:none" @change="handleAudioUpload" />
+      <UploadProgress v-if="audioFile" :file="audioFile" :progress="uploadProgress" :state="uploadState" icon="ti-music"
+        @remove="removeAudio" @retry="handleSubmit" />
       <button v-else type="button" class="upload-dropzone" @click="fileInput.click()">
         <i class="ti ti-upload" />
         <span>{{ isEditMode ? 'Remplacer le fichier audio' : 'Ajouter un fichier audio' }}</span>
@@ -188,7 +179,10 @@ async function handleSubmit() {
   padding-top: 0.5rem;
 }
 
-.visibility-group label { text-transform: none; font-size: 0.875rem; }
+.visibility-group label {
+  text-transform: none;
+  font-size: 0.875rem;
+}
 
 .checkbox-label {
   display: flex;

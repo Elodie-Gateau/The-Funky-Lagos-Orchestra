@@ -7,12 +7,14 @@ namespace App\Controller\Api\Auth;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
+use App\EventListener\AdminCsrfListener;
+use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 
 #[Route('/api')]
 class AuthController extends AbstractController
 {
     #[Route('/me', methods: ['GET'])]
-    public function me(): JsonResponse
+    public function me(CsrfTokenManagerInterface $csrfTokenManager): JsonResponse
     {
         $user = $this->getUser();
         if (!$user) {
@@ -23,13 +25,12 @@ class AuthController extends AbstractController
             'roles' => $user->getRoles(),
             'email' => $user->getUserIdentifier(),
             'surname' => $user->getSurname(),
+            'csrfToken' => $csrfTokenManager->getToken(AdminCsrfListener::TOKEN_ID)->getValue(),
         ]);
     }
 
     #[Route('/logout', methods: ['POST'])]
-    public function logout(): void
-    {
-    }
+    public function logout(): void {}
 
     #[Route('/login', name: 'api_login', methods: ['POST'])]
     public function login(): JsonResponse

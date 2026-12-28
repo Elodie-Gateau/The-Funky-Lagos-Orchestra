@@ -1,4 +1,5 @@
 <script setup>
+import { adminFetch } from '../../../composables/adminFetch.js'
 import { ref, watch, computed } from 'vue'
 
 const props = defineProps({
@@ -32,7 +33,8 @@ async function handleSubmit() {
     formData.append('instrument', instrument.value)
     const url = isEditMode.value ? `/api/admin/musician/update/${props.musician.id}` : '/api/admin/musician/add'
     try {
-        await fetch(url, { method: 'POST', credentials: 'include', body: formData })
+        const res = await adminFetch(url, { method: 'POST', credentials: 'include', body: formData })
+        if (!res.ok) throw new Error(`HTTP ${res.status}`)
         successMessage.value = isEditMode.value ? 'Musicien modifié.' : 'Musicien enregistré.'
         emit('close')
     } catch {
